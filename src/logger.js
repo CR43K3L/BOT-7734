@@ -1,11 +1,11 @@
 const { AuditLogEvent, EmbedBuilder } = require("discord.js");
 
 const LOG_COLORS = {
-  success: 0x2ecc71,
-  info: 0x5865f2,
-  warning: 0xe67e22,
-  danger: 0xe74c3c,
-  neutral: 0x95a5a6
+  success: 0x22c55e,
+  info: 0x3b82f6,
+  warning: 0xf97316,
+  danger: 0xef4444,
+  neutral: 0x64748b
 };
 
 const LOG_META = {
@@ -52,12 +52,12 @@ const FIELD_NAMES = {
   "Auteur": "User",
   "Utilisateur": "User",
   "Createur": "User",
-  "Ferme par": "Closed By",
-  "Banni par": "Banned By",
-  "Debanni par": "Unbanned By",
-  "Supprime par": "Deleted By",
-  "Cree par": "Created By",
-  "Modifie par": "Updated By",
+  "Ferme par": "Staff",
+  "Banni par": "Staff",
+  "Debanni par": "Staff",
+  "Supprime par": "Staff",
+  "Cree par": "Staff",
+  "Modifie par": "Staff",
   "Commande": "Command",
   "Salon": "Channel",
   "Avant": "Before",
@@ -77,8 +77,8 @@ const FIELD_NAMES = {
   "Nombre": "Amount",
   "Lien": "Link",
   "Jusqu'a": "Until",
-  "Compte cree": "Account Created",
-  "Membres serveur": "Server Members",
+  "Compte cree": "Created",
+  "Membres serveur": "Members",
   "Serveurs": "Guilds",
   "Commandes": "Commands",
   "Nom": "Name",
@@ -91,32 +91,6 @@ const FIELD_NAMES = {
   "Categorie": "Category"
 };
 
-const FIELD_ICONS = {
-  User: "👤",
-  Channel: "#️⃣",
-  Command: "⌨️",
-  Reason: "📝",
-  Content: "💬",
-  Attachments: "📎",
-  Role: "🏷️",
-  Roles: "🏷️",
-  Before: "◀️",
-  After: "▶️",
-  Added: "➕",
-  Removed: "➖",
-  Type: "ℹ️",
-  Amount: "🔢",
-  Link: "🔗",
-  Until: "⏱️",
-  Votes: "📊",
-  Question: "❔",
-  Choices: "📋",
-  Subject: "📌",
-  Guilds: "🌐",
-  Commands: "⌨️",
-  default: "•"
-};
-
 function cut(text, max = 1024) {
   if (!text) return "Aucun";
   return text.length > max ? `${text.slice(0, max - 3)}...` : text;
@@ -124,17 +98,17 @@ function cut(text, max = 1024) {
 
 function userLine(user) {
   if (!user) return "Inconnu";
-  return `${user}\n\`${user.tag || user.username}\`\nID: \`${user.id}\``;
+  return `${user} \`${user.tag || user.username}\``;
 }
 
 function channelLine(channel) {
   if (!channel) return "Inconnu";
-  return `${channel}\n\`${channel.name || "sans-nom"}\`\nID: \`${channel.id}\``;
+  return `${channel} \`#${channel.name || "sans-nom"}\``;
 }
 
 function roleLine(role) {
   if (!role) return "Inconnu";
-  return `${role}\n\`${role.name}\`\nID: \`${role.id}\``;
+  return `${role} \`${role.name}\``;
 }
 
 function getMeta(title) {
@@ -142,17 +116,8 @@ function getMeta(title) {
   return { category, action };
 }
 
-function cleanGuildName(guild) {
-  return (guild?.name || "Server").toUpperCase();
-}
-
 function fieldName(name) {
   return FIELD_NAMES[name] || name;
-}
-
-function styledFieldName(name) {
-  const cleanName = fieldName(name);
-  return `${FIELD_ICONS[cleanName] || FIELD_ICONS.default} ${cleanName}`;
 }
 
 function formatFooter(guild, category) {
@@ -165,23 +130,25 @@ function buildLogEmbed(options, guild) {
 
   const embed = new EmbedBuilder()
     .setAuthor({
-      name: `${cleanGuildName(guild)} - ${meta.category} Logs`,
+      name: `${guild?.name || "Server"} - ${meta.category} Logs`,
       iconURL
     })
-    .setDescription(`**[${meta.category}] ${meta.action}**`)
+    .setTitle(`[${meta.category}] ${meta.action}`)
     .setColor(options.color || LOG_COLORS.info)
     .setTimestamp()
     .setFooter({ text: formatFooter(guild, meta.category) });
 
   if (options.description) {
-    embed.setDescription(`**[${meta.category}] ${meta.action}**\n\n${cut(options.description, 3500)}`);
+    embed.setDescription(cut(options.description, 3500));
   }
+
   if (options.thumbnail) embed.setThumbnail(options.thumbnail);
 
   for (const field of options.fields || []) {
     if (!field || !field.name) continue;
+
     embed.addFields({
-      name: styledFieldName(field.name),
+      name: fieldName(field.name),
       value: cut(String(field.value || "Aucun")),
       inline: Boolean(field.inline)
     });

@@ -3,7 +3,7 @@ const {
   PermissionFlagsBits,
   SlashCommandBuilder
 } = require("discord.js");
-const { LOG_COLORS, sendLog, userLine } = require("../logger");
+const { LOG_COLORS, channelLine, sendLog, userLine } = require("../logger");
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -39,7 +39,7 @@ module.exports = {
       color: LOG_COLORS.warning,
       thumbnail: interaction.user.displayAvatarURL({ size: 128 }),
       fields: [
-        { name: "Salon", value: `${channel.name}\nID: ${channel.id}` },
+        { name: "Salon", value: channelLine(channel) },
         { name: "Ferme par", value: userLine(interaction.user) },
         { name: "Raison", value: reason }
       ]

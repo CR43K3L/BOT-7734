@@ -273,7 +273,7 @@ client.on(Events.ChannelDelete, async (channel) => {
     title: "Salon supprime",
     color: LOG_COLORS.danger,
     fields: [
-      { name: "Salon", value: `${channel.name || "sans-nom"}\nID: ${channel.id}` },
+      { name: "Salon", value: `#${channel.name || "sans-nom"}` },
       { name: "Type", value: String(channel.type), inline: true },
       { name: "Supprime par", value: executor ? userLine(executor) : "Inconnu" }
     ]
@@ -325,7 +325,7 @@ client.on(Events.RoleDelete, async (role) => {
     title: "Role supprime",
     color: LOG_COLORS.danger,
     fields: [
-      { name: "Role", value: `${role.name}\nID: ${role.id}` },
+      { name: "Role", value: role.name },
       { name: "Supprime par", value: executor ? userLine(executor) : "Inconnu" }
     ]
   });

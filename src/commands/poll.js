@@ -4,7 +4,7 @@ const {
   SlashCommandBuilder
 } = require("discord.js");
 const { buildPollButtons, buildPollEmbed, createPoll } = require("../polls");
-const { LOG_COLORS, sendLog, userLine } = require("../logger");
+const { LOG_COLORS, channelLine, sendLog, userLine } = require("../logger");
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -91,7 +91,7 @@ module.exports = {
         { name: "Createur", value: userLine(interaction.user) },
         { name: "Question", value: question },
         { name: "Choix", value: choices.map((choice, index) => `${index + 1}. ${choice}`).join("\n") },
-        { name: "Salon", value: `${interaction.channel}\nID: ${interaction.channel.id}` }
+        { name: "Salon", value: channelLine(interaction.channel) }
       ]
     });
   }
